@@ -255,7 +255,81 @@
     <div class="comparison" id="comparison"></div>
   </main>
   <script>
-    // JS goes here in Task 3
+    (function () {
+      const LITRES_PER_IMPERIAL_GALLON = 4.546;
+      const KWH_PER_GALLON = 33.7;
+
+      const fuelPriceEl = document.getElementById('fuel-price');
+      const mpgEl = document.getElementById('mpg');
+      const elecPriceEl = document.getElementById('elec-price');
+      const kwhPer100El = document.getElementById('kwh-per-100');
+      const petrolCostEl = document.getElementById('petrol-cost');
+      const electricCostEl = document.getElementById('electric-cost');
+      const mpgeEl = document.getElementById('mpge');
+      const comparisonEl = document.getElementById('comparison');
+
+      function getVal(el) {
+        const v = parseFloat(el.value);
+        return (isNaN(v) || v <= 0) ? null : v;
+      }
+
+      function formatPence(costPerMile) {
+        const pence = costPerMile * 100;
+        return pence.toFixed(1) + 'p/mi';
+      }
+
+      function calculate() {
+        const fuelPrice = getVal(fuelPriceEl);
+        const mpg = getVal(mpgEl);
+        const elecPrice = getVal(elecPriceEl);
+        const kwhPer100 = getVal(kwhPer100El);
+
+        let petrolCpm = null;
+        let electricCpm = null;
+
+        // Petrol: (price per litre * 4.546) / mpg
+        if (fuelPrice !== null && mpg !== null) {
+          petrolCpm = (fuelPrice * LITRES_PER_IMPERIAL_GALLON) / mpg;
+          petrolCostEl.textContent = formatPence(petrolCpm);
+        } else {
+          petrolCostEl.textContent = '—';
+        }
+
+        // Electric: (price per kWh * kWh per 100mi) / 100
+        if (elecPrice !== null && kwhPer100 !== null) {
+          electricCpm = (elecPrice * kwhPer100) / 100;
+          electricCostEl.textContent = formatPence(electricCpm);
+
+          // MPGe: 3370 / kWh per 100mi  (i.e. 33.7 * 100 / kwhPer100)
+          const mpge = (KWH_PER_GALLON * 100) / kwhPer100;
+          mpgeEl.textContent = mpge.toFixed(1) + ' MPGe';
+        } else {
+          electricCostEl.textContent = '—';
+          mpgeEl.textContent = '—';
+        }
+
+        // Comparison
+        if (petrolCpm !== null && electricCpm !== null) {
+          const diff = Math.abs(petrolCpm - electricCpm) * 100; // pence
+          const cheaperLabel = petrolCpm < electricCpm ? 'Petrol' : 'Electric';
+          const expensiveVal = Math.max(petrolCpm, electricCpm);
+          const pctSaving = ((Math.abs(petrolCpm - electricCpm)) / expensiveVal * 100).toFixed(0);
+
+          comparisonEl.textContent = cheaperLabel + ' is cheaper by ' + diff.toFixed(1) + 'p/mi (' + pctSaving + '% saving)';
+          comparisonEl.className = 'comparison comparison--show ' +
+            (petrolCpm < electricCpm ? 'comparison--amber' : 'comparison--green');
+        } else {
+          comparisonEl.className = 'comparison';
+          comparisonEl.textContent = '';
+        }
+      }
+
+      [fuelPriceEl, mpgEl, elecPriceEl, kwhPer100El].forEach(function (el) {
+        el.addEventListener('input', calculate);
+      });
+
+      calculate();
+    })();
   </script>
 </body>
 </html>
