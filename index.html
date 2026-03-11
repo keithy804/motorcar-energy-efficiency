@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Motorcar Energy Efficiency Calculator</title>
+  <style>
+    /* CSS goes here in Task 2 */
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Motorcar Energy Efficiency Calculator</h1>
+    <p class="explainer">
+      A gallon of petrol contains about 33.7 kWh of energy. This calculator uses that
+      equivalence to compare the real running cost of petrol and electric cars side by side.
+    </p>
+
+    <div class="cards">
+      <section class="card card--petrol">
+        <h2>Petrol</h2>
+        <label>
+          Fuel price
+          <div class="input-group">
+            <span class="input-prefix">£</span>
+            <input type="number" id="fuel-price" value="1.45" min="0" step="0.01">
+            <span class="input-suffix">per litre</span>
+          </div>
+        </label>
+        <label>
+          Fuel economy
+          <div class="input-group">
+            <input type="number" id="mpg" value="40" min="0" step="1">
+            <span class="input-suffix">mpg</span>
+          </div>
+        </label>
+        <div class="card__results">
+          <div class="result">
+            <span class="result__label">Cost per mile</span>
+            <span class="result__value" id="petrol-cost">—</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card card--electric">
+        <h2>Electric</h2>
+        <label>
+          Electricity price
+          <div class="input-group">
+            <span class="input-prefix">£</span>
+            <input type="number" id="elec-price" value="0.245" min="0" step="0.001">
+            <span class="input-suffix">per kWh</span>
+          </div>
+        </label>
+        <label>
+          Energy consumption
+          <div class="input-group">
+            <input type="number" id="kwh-per-100" value="30" min="0" step="0.1">
+            <span class="input-suffix">kWh / 100 mi</span>
+          </div>
+        </label>
+        <div class="card__results">
+          <div class="result">
+            <span class="result__label">Cost per mile</span>
+            <span class="result__value" id="electric-cost">—</span>
+          </div>
+          <div class="result">
+            <span class="result__label">MPGe</span>
+            <span class="result__value" id="mpge">—</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="comparison" id="comparison"></div>
+  </main>
+  <script>
+    // JS goes here in Task 3
+  </script>
+</body>
+</html>
