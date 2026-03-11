@@ -131,7 +131,15 @@
       margin: 0;
     }
 
-    input[type="number"] { -moz-appearance: textfield; }
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .input-group:focus-within {
+      border-color: var(--color-electric);
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.2);
+    }
 
     .card__results {
       border-top: 1px solid var(--color-border);
@@ -217,7 +225,7 @@
         <div class="card__results">
           <div class="result">
             <span class="result__label">Cost per mile</span>
-            <span class="result__value" id="petrol-cost">—</span>
+            <span class="result__value" id="petrol-cost" aria-live="polite">—</span>
           </div>
         </div>
       </section>
@@ -242,17 +250,17 @@
         <div class="card__results">
           <div class="result">
             <span class="result__label">Cost per mile</span>
-            <span class="result__value" id="electric-cost">—</span>
+            <span class="result__value" id="electric-cost" aria-live="polite">—</span>
           </div>
           <div class="result">
             <span class="result__label">MPGe</span>
-            <span class="result__value" id="mpge">—</span>
+            <span class="result__value" id="mpge" aria-live="polite">—</span>
           </div>
         </div>
       </section>
     </div>
 
-    <div class="comparison" id="comparison"></div>
+    <div class="comparison" id="comparison" aria-live="polite"></div>
   </main>
   <script>
     (function () {
@@ -275,7 +283,7 @@
 
       function formatPence(costPerMile) {
         const pence = costPerMile * 100;
-        return pence.toFixed(1) + 'p/mi';
+        return (Math.round(pence * 10) / 10).toFixed(1) + 'p/mi';
       }
 
       function calculate() {
@@ -311,13 +319,18 @@
         // Comparison
         if (petrolCpm !== null && electricCpm !== null) {
           const diff = Math.abs(petrolCpm - electricCpm) * 100; // pence
-          const cheaperLabel = petrolCpm < electricCpm ? 'Petrol' : 'Electric';
-          const expensiveVal = Math.max(petrolCpm, electricCpm);
-          const pctSaving = ((Math.abs(petrolCpm - electricCpm)) / expensiveVal * 100).toFixed(0);
+          if (diff < 0.05) {
+            comparisonEl.textContent = 'Both cost about the same per mile';
+            comparisonEl.className = 'comparison comparison--show';
+          } else {
+            const cheaperLabel = petrolCpm < electricCpm ? 'Petrol' : 'Electric';
+            const expensiveVal = Math.max(petrolCpm, electricCpm);
+            const pctSaving = ((Math.abs(petrolCpm - electricCpm)) / expensiveVal * 100).toFixed(0);
 
-          comparisonEl.textContent = cheaperLabel + ' is cheaper by ' + diff.toFixed(1) + 'p/mi (' + pctSaving + '% saving)';
-          comparisonEl.className = 'comparison comparison--show ' +
-            (petrolCpm < electricCpm ? 'comparison--amber' : 'comparison--green');
+            comparisonEl.textContent = cheaperLabel + ' is cheaper by ' + diff.toFixed(1) + 'p/mi (' + pctSaving + '% saving)';
+            comparisonEl.className = 'comparison comparison--show ' +
+              (petrolCpm < electricCpm ? 'comparison--amber' : 'comparison--green');
+          }
         } else {
           comparisonEl.className = 'comparison';
           comparisonEl.textContent = '';
